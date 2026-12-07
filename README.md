@@ -13,7 +13,7 @@ Do not commit the environment file or expose the development server publicly.
 
 ## Deploy
 
-Use the Vite preset on Vercel. Add `VITE_NOTEHUB_TOKEN` to the project's Production
+Use the Vite preset on Vercel. Add `NOTEHUB_TOKEN` to the project's Production
 environment with a separate demo collection, then deploy. The server-side
 `/api/notes` function adds the Bearer token; the production client bundle does
 not receive it. The public deployment is a shared demo. Do not enter private

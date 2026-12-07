@@ -12,7 +12,7 @@ async function forward(
   request: Request,
   method: "GET" | "POST" | "DELETE",
 ): Promise<Response> {
-  const token = process.env.VITE_NOTEHUB_TOKEN?.trim();
+  const token = process.env.NOTEHUB_TOKEN?.trim();
   if (!token) return failure("NoteHub is not configured.", 503);
   const url = new URL(request.url);
   const headers = { Authorization: "Bearer " + token };
