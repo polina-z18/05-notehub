@@ -1,0 +1,44 @@
+{
+  "name": "05-notehub",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@tanstack/react-query": "5.108.6",
+    "axios": "1.22.0",
+    "formik": "2.4.9",
+    "modern-normalize": "3.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-paginate": "8.3.0",
+    "use-debounce": "10.1.1",
+    "yup": "1.7.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "oxlint": "1.97.0",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  }
+}
