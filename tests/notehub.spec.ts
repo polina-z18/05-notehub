@@ -17,7 +17,7 @@ async function setup(page: Page, initial: Note[]) {
   let notes = initial;
   const searches: string[] = [];
   let shouldFail = false;
-  await page.route(/\/api\/notes(?:\?|$)/, async (route) => {
+  await page.route(/\/api\/notes(?:\/[^/?]+)?(?:\?|$)/, async (route) => {
     const req = route.request();
     const params = new URL(req.url()).searchParams;
     if (shouldFail) {
@@ -29,7 +29,17 @@ async function setup(page: Page, initial: Note[]) {
       notes = [note, ...notes];
       await route.fulfill({ status: 201, json: note });
     } else if (req.method() === "DELETE") {
-      const target = notes.find(({ id }) => id === params.get("id"));
+      const noteId = decodeURIComponent(
+        new URL(req.url()).pathname.split("/").at(-1) ?? "",
+      );
+      const target = notes.find(({ id }) => id === noteId);
+      if (!target) {
+        await route.fulfill({
+          status: 404,
+          json: { message: "Note not found" },
+        });
+        return;
+      }
       notes = notes.filter((note) => note !== target);
       await route.fulfill({ json: target });
     } else {

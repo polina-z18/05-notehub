@@ -1,11 +1,15 @@
-import PaginateModule from "react-paginate";
+import type { ComponentType } from "react";
+import ReactPaginateModule from "react-paginate";
+import type { ReactPaginateProps } from "react-paginate";
 import css from "./Pagination.module.css";
 
-// Normalize the CommonJS wrapper in production bundles.
-const ReactPaginate =
-  typeof PaginateModule === "function"
-    ? PaginateModule
-    : (PaginateModule as { default: typeof PaginateModule }).default;
+type ModuleWithDefault<T> = { default: T };
+
+const ReactPaginate = (
+  ReactPaginateModule as unknown as ModuleWithDefault<
+    ComponentType<ReactPaginateProps>
+  >
+).default;
 
 interface PaginationProps {
   page: number;

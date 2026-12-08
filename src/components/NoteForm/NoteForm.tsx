@@ -1,12 +1,14 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import { object, string, mixed } from "yup";
+import { createNote, notesQueryKey } from "../../services/noteService";
 import { NOTE_TAGS } from "../../types/note";
 import type { NewNote, NoteTag } from "../../types/note";
 import css from "./NoteForm.module.css";
 
 interface NoteFormProps {
   onCancel: () => void;
-  onCreate: (note: NewNote) => Promise<void>;
+  onCreated: () => void;
 }
 
 const initialValues: NewNote = { title: "", content: "", tag: "Todo" };
@@ -22,7 +24,16 @@ const validationSchema = object({
     .required("Choose a tag."),
 });
 
-export default function NoteForm({ onCancel, onCreate }: NoteFormProps) {
+export default function NoteForm({ onCancel, onCreated }: NoteFormProps) {
+  const queryClient = useQueryClient();
+  const createMutation = useMutation({
+    mutationFn: createNote,
+    onSuccess: () => {
+      onCreated();
+      return queryClient.invalidateQueries({ queryKey: notesQueryKey });
+    },
+  });
+
   return (
     <Formik<NewNote>
       initialValues={initialValues}
@@ -30,7 +41,10 @@ export default function NoteForm({ onCancel, onCreate }: NoteFormProps) {
       onSubmit={async (values, { setStatus }) => {
         setStatus(undefined);
         try {
-          await onCreate({ ...values, title: values.title.trim() });
+          await createMutation.mutateAsync({
+            ...values,
+            title: values.title.trim(),
+          });
         } catch {
           setStatus("The note could not be created. Please try again.");
         }

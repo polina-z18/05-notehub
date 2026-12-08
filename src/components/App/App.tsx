@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
-import { createNote, deleteNote, fetchNotes } from "../../services/noteService";
-import type { NewNote, Note } from "../../types/note";
+import { fetchNotes, notesQueryKey } from "../../services/noteService";
 import Modal from "../Modal/Modal";
 import NoteForm from "../NoteForm/NoteForm";
 import NoteList from "../NoteList/NoteList";
@@ -11,10 +10,8 @@ import SearchBox from "../SearchBox/SearchBox";
 import css from "./App.module.css";
 
 const perPage = 12;
-const notesKey = ["notes"] as const;
 
 export default function App() {
-  const queryClient = useQueryClient();
   const [searchValue, setSearchValue] = useState("");
   const [{ search, page }, setFilters] = useState({ search: "", page: 1 });
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -32,7 +29,7 @@ export default function App() {
   }
 
   const notesQuery = useQuery({
-    queryKey: [...notesKey, search, page, perPage],
+    queryKey: [...notesQueryKey, search, page, perPage],
     queryFn: ({ signal }) => fetchNotes({ search, page, perPage, signal }),
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === search ? previous : undefined,
@@ -47,28 +44,11 @@ export default function App() {
     if (needsPageReset) setFilters({ search, page: targetPage });
   }, [needsPageReset, search, targetPage]);
 
-  const addMutation = useMutation({
-    mutationFn: createNote,
-    onSuccess: async () => {
-      applySearch.cancel();
-      setSearchValue("");
-      setFilters({ search: "", page: 1 });
-      await queryClient.invalidateQueries({ queryKey: notesKey });
-      closeForm();
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: notesKey }),
-  });
-
-  async function handleCreate(note: NewNote): Promise<void> {
-    await addMutation.mutateAsync(note);
-  }
-
-  function handleDelete(id: Note["id"]): void {
-    if (!deleteMutation.isPending) deleteMutation.mutate(id);
+  function handleCreated(): void {
+    applySearch.cancel();
+    setSearchValue("");
+    setFilters({ search: "", page: 1 });
+    closeForm();
   }
 
   const notes = notesQuery.data?.notes ?? [];
@@ -113,11 +93,6 @@ export default function App() {
             </button>
           </div>
         )}
-        {deleteMutation.isError && (
-          <p className={css.status} role="alert">
-            Could not delete the note. Please try again.
-          </p>
-        )}
         {notesQuery.isSuccess &&
           !notesQuery.isFetching &&
           !needsPageReset &&
@@ -129,19 +104,13 @@ export default function App() {
             </p>
           )}
         {!notesQuery.isError && !needsPageReset && notes.length > 0 && (
-          <NoteList
-            notes={notes}
-            onDelete={handleDelete}
-            pendingId={
-              deleteMutation.isPending ? deleteMutation.variables : null
-            }
-          />
+          <NoteList notes={notes} />
         )}
       </main>
 
       {isFormOpen && (
         <Modal label="Create note" onClose={closeForm}>
-          <NoteForm onCancel={closeForm} onCreate={handleCreate} />
+          <NoteForm onCancel={closeForm} onCreated={handleCreated} />
         </Modal>
       )}
     </div>

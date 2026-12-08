@@ -83,3 +83,8 @@
   opacity: 0.6;
   cursor: wait;
 }
+
+.error {
+  margin: 0 0 16px;
+  color: #b91c1c;
+}

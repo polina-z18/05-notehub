@@ -13,12 +13,10 @@ interface FetchNotesParams {
   signal?: AbortSignal;
 }
 
-const token = import.meta.env.DEV
-  ? import.meta.env.VITE_NOTEHUB_TOKEN?.trim()
-  : "";
+export const notesQueryKey = ["notes"] as const;
+
 const noteClient = axios.create({
-  baseURL: token ? "https://notehub-public.goit.study/api" : "/api",
-  headers: token ? { Authorization: "Bearer " + token } : undefined,
+  baseURL: "/api",
   timeout: 12_000,
 });
 
@@ -41,10 +39,8 @@ export async function createNote(note: NewNote): Promise<Note> {
 }
 
 export async function deleteNote(id: Note["id"]): Promise<Note> {
-  const path = token ? "/notes/" + encodeURIComponent(id) : "/notes";
   const { data } = await noteClient.delete<Note>(
-    path,
-    token ? undefined : { params: { id } },
+    "/notes/" + encodeURIComponent(id),
   );
   return data;
 }
