@@ -1,10 +1,7 @@
 import { forwardNotes } from "../server/notehub.js";
 
 function handle(request: Request): Promise<Response> {
-  return forwardNotes(
-    request,
-    process.env.NOTEHUB_TOKEN ?? process.env.VITE_NOTEHUB_TOKEN,
-  );
+  return forwardNotes(request);
 }
 
 export const GET = handle;

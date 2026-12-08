@@ -15,8 +15,9 @@ Do not commit the environment file or expose the development server publicly.
 
 Use the Vite preset on Vercel. Add `NOTEHUB_TOKEN` to the project's Production
 environment with a separate demo collection, then deploy. Both Vite and Vercel serve `/api/notes` and `/api/notes/:id` through the same
-server-side handler. It sends a Bearer token and uses the same GoIT API URL in
-both environments. The browser never receives the token. The public deployment
+server-side handler. The Axios service in `src/services/noteService.ts` sends
+`Authorization: Bearer <token>` on every request to GoIT. The browser uses
+`noteClient.ts` to call the same-origin routes and never receives the token. The public deployment
 is a shared demo. Do not enter private information in it.
 
 ## Checks

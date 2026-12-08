@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteNote, notesQueryKey } from "../../services/noteService";
+import { deleteNote, notesQueryKey } from "../../services/noteClient";
 import type { Note } from "../../types/note";
 import css from "./NoteList.module.css";
 

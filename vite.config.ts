@@ -63,6 +63,19 @@ export default defineConfig(({ mode }) => {
   ]);
   return {
     envPrefix: "NOTEHUB_PUBLIC_",
-    plugins: [react(), notesApi(env.NOTEHUB_TOKEN ?? env.VITE_NOTEHUB_TOKEN)],
+    server: {
+      fs: {
+        deny: [
+          ".env",
+          ".env.*",
+          "*.{crt,pem}",
+          "**/.git/**",
+          "**/api/**",
+          "**/server/**",
+          "**/src/services/noteService.ts",
+        ],
+      },
+    },
+    plugins: [react(), notesApi(env.VITE_NOTEHUB_TOKEN ?? env.NOTEHUB_TOKEN)],
   };
 });
